@@ -41,4 +41,46 @@ def preprocess_data(books):
     ps = PorterStemmer()
 
     def stem(text):
-        return " ".join([ps.stem(word) for]()
+        return " ".join([ps.stem(word) for word in text.split()])
+
+    books['tags'] = books['tags'].apply(stem)
+
+    cv = CountVectorizer(max_features=5000, stop_words='english')
+    vectors = cv.fit_transform(books['tags']).toarray()
+
+    similarity = cosine_similarity(vectors)
+
+    return books, similarity
+
+books, similarity = preprocess_data(books)
+
+# -----------------------------
+# Recommendation Function
+# -----------------------------
+def recommend(book_name):
+    if book_name not in books['title'].values:
+        return ["Book not found"]
+
+    index = books[books['title'] == book_name].index[0]
+    distances = similarity[index]
+
+    book_list = sorted(
+        list(enumerate(distances)),
+        reverse=True,
+        key=lambda x: x[1]
+    )[1:6]
+
+    return [books.iloc[i[0]].title for i in book_list]
+
+# -----------------------------
+# UI
+# -----------------------------
+selected_book = st.selectbox("Select a book", books['title'].values)
+
+if st.button("Recommend"):
+    recommendations = recommend(selected_book)
+
+    st.subheader("Recommended Books:")
+    for book in recommendations:
+        st.write("👉", book)
+
