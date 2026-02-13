@@ -1,12 +1,18 @@
 import streamlit as st
 import pandas as pd
-import nltk
+
 from nltk.stem.porter import PorterStemmer
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 # Download NLTK data (required for Streamlit Cloud)
-nltk.download('punkt')
+import nltk
+
+try:
+    nltk.data.find('tokenizers/punkt')
+except:
+    nltk.download('punkt')
+
 
 st.title("📚 Book Recommendation System")
 
@@ -78,3 +84,4 @@ if st.button("Recommend"):
     st.subheader("Recommended Books:")
     for book in recommendations:
         st.write("👉", book)
+
